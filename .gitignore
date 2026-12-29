@@ -1,0 +1,17 @@
+# Dépôt public : liste blanche, rien d’autre ne part.
+/*
+!/.gitignore
+!/.github/
+!/app/
+!/tests/
+!/tools/
+!/docs/
+app/_apercu/
+tests/a_deux.js
+tools/*
+!tools/regles.js
+!tools/serveur_essai.js
+!tools/simulation.js
+docs/*
+!docs/firebase-regles.json
+.DS_Store

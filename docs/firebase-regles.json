@@ -1,0 +1,38 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "vols": {
+      "$code": {
+        ".read": "auth != null && (data.child('joueurs/a').val() === auth.uid || data.child('joueurs/b').val() === auth.uid)",
+        ".write": "auth != null && ((!data.exists() && newData.child('joueurs/a').val() === auth.uid && !newData.child('joueurs/b').exists() && !newData.child('coups').exists() && !newData.child('presence').exists()) || (data.exists() && !newData.exists() && (data.child('joueurs/a').val() === auth.uid || data.child('joueurs/b').val() === auth.uid || data.child('cree').val() < now - 172800000)))",
+        ".validate": "$code.matches(/^[A-HJ-KM-NP-Z2-9]{5}$/) && newData.hasChildren(['cree', 'joueurs'])",
+        "cree": { ".validate": "newData.val() === now || newData.val() === data.val()" },
+        "joueurs": {
+          "a": { ".validate": "newData.isString() && (newData.val() === data.val() || (!data.exists() && newData.val() === auth.uid))" },
+          "b": {
+            ".write": "auth != null && !data.exists() && newData.val() === auth.uid && data.parent().child('a').exists() && data.parent().child('a').val() !== auth.uid",
+            ".validate": "newData.isString()"
+          },
+          "$autre": { ".validate": false }
+        },
+        "presence": {
+          "$qui": {
+            ".write": "auth != null && ($qui === 'a' || $qui === 'b') && data.parent().parent().child('joueurs').child($qui).val() === auth.uid",
+            ".validate": "newData.val() === now || newData.val() === 0"
+          }
+        },
+        "coups": {
+          "$n": {
+            ".write": "auth != null && !data.exists() && newData.exists() && data.parent().parent().child('joueurs/b').exists() && (data.parent().parent().child('joueurs/a').val() === auth.uid || data.parent().parent().child('joueurs/b').val() === auth.uid)",
+            ".validate": "$n.matches(/^c[0-9]{4}$/) && newData.hasChildren(['u', 'e'])",
+            "u": { ".validate": "newData.val() === auth.uid" },
+            "e": { ".validate": "newData.isString() && newData.val().length < 60" },
+            "$autre": { ".validate": false }
+          }
+        },
+        "$autre": { ".validate": false }
+      }
+    }
+  }
+}
