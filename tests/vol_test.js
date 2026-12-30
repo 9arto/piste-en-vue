@@ -31,4 +31,16 @@ const P = V.neuf(); V.applique(P, 'a', { k: 'depart', p: 'a' }); V.applique(P, '
 for (const [q, e] of [['b', { k: 'pose', c: ['gaz', 3, 0] }], ['a', { k: 'pose', c: ['volets', 1, 0] }], ['a', { k: 'pose', c: ['gaz', 7, 0] }], ['a', { k: 'pose', c: ['gaz', 3, 1] }], ['a', { k: 'pose', c: ['train', 5, 0, 0] }], ['a', { k: 'pose', c: ['train', 5, 0, 9] }], ['a', { k: 'pose', c: ['freins', 4, 0] }], ['a', { k: 'pose', c: ['__proto__', 3, 0] }], ['a', { k: 'pose', c: 'gaz' }], ['', { k: 'lance' }], ['a', null], ['a', 'x'], ['a', { k: 'refait' }], ['a', { k: 'depart', p: 'b' }], ['a', { k: 'constructor' }], ['a', { k: 'pose', c: ['gaz', '3', 0] }]]) ok(!V.applique(P, q, e) && JSON.stringify(P) === avant, 'refusé : ' + q + ' ' + JSON.stringify(e));
 ok(V.applique(P, 'b', { k: 'adieu' }) && P.phase === 'quitte' && !V.valide(P, 'a', { k: 'lance' }), 'départ d\'un joueur');
 
+/* Aéroports : choix partagé, rafales bornées, carnet de manche */
+{
+  const P = V.neuf();
+  ok(!V.applique(P, 'a', { k: 'aero', a: 3 }) && !V.applique(P, 'a', { k: 'aero', a: '1' }), 'aéroport inconnu refusé');
+  ok(V.applique(P, 'b', { k: 'aero', a: 2 }) && P.ap === 2, 'choix d\'aéroport au salon');
+  ok(V.applique(P, 'a', { k: 'depart', p: 'a' }) && P.s.av.length === 7 && P.s.rel === 1 && P.journal.length === 0, 'départ de Haute-Roche');
+  ok(!V.applique(P, 'a', { k: 'aero', a: 0 }), 'pas de changement en vol');
+  const s = M.debut(M.AEROPORTS[2]); s.r = 4; s.tilt = 2; M.manche(M.AEROPORTS[2], s); ok(s.tilt === 2 && s.rafale === 0, 'le vent ne fait pas décrocher');
+  s.tilt = -1; M.manche(M.AEROPORTS[2], s); ok(s.tilt === 0 && s.rafale === 1, 'rafale d\'un cran');
+  P.phase = 'bilan'; V.suite(P); ok(P.journal.length === 1 && P.journal[0].r === 1, 'carnet de la manche');
+}
+
 console.log(ko ? ko + ' échec(s)' : 'vol : tout est bon ' + JSON.stringify(fins)); process.exitCode = ko ? 1 : 0;

@@ -3,11 +3,11 @@
    et ajouter tout nouveau fichier à la liste FILES.
    Images (dossier img/) : cache IMG séparé, gardé d'une version à l'autre (une mise à jour ne
    retélécharge que le code). Si une image change SANS changer de nom, augmenter IMG. */
-const VERSION = 'piste-en-vue-v0.1.2';
+const VERSION = 'piste-en-vue-v0.2.0';
 const IMG = 'piste-en-vue-img-v1';
 const FILES = [
   './', 'index.html', 'manifest.webmanifest', 'css/style.css',
-  'js/theme.js', 'js/config.js', 'js/stock.js', 'js/moteur.js', 'js/vol.js', 'js/reseau.js', 'js/partie.js', 'js/scenes.js', 'js/scene-clair.js', 'js/scene-sombre.js', 'js/table.js', 'js/update.js', 'js/app.js',
+  'js/theme.js', 'js/config.js', 'js/stock.js', 'js/moteur.js', 'js/vol.js', 'js/reseau.js', 'js/partie.js', 'js/scenes.js', 'js/scene-clair.js', 'js/scene-sombre.js', 'js/son.js', 'js/carnet.js', 'js/conseils.js', 'js/table.js', 'js/update.js', 'js/app.js',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'
 ];
 

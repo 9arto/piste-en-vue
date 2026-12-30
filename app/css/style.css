@@ -165,7 +165,7 @@ button:focus-visible { outline: 3px solid var(--pilote); outline-offset: 3px; }
 .corps { overflow-y: auto; touch-action: pan-y; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding: 4px 22px calc(var(--safe-bas) + 18px); }
 .corps h3 { margin: 20px 0 4px; font-size: 17px; font-weight: 700; } .corps p { margin: 0 0 8px; font-size: 16px; line-height: 1.45; text-wrap: pretty; }
 .corps .pile { display: grid; gap: 10px; margin-top: 16px; }
-.corps .modes { background: var(--bloc); margin: 6px 0 0; align-self: auto; display: grid; grid-template-columns: repeat(3, 1fr); } .corps .modes button { color: var(--encre); padding: 0; } .corps .modes button[aria-pressed=true] { color: var(--action-encre); }
+.corps .modes { background: var(--bloc); margin: 6px 0 8px; align-self: auto; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; } .corps .modes button { color: var(--encre); padding: 0; } .corps .modes button[aria-pressed=true] { color: var(--action-encre); }
 .corps .bouton.second { background: var(--bloc); color: var(--encre); }
 .pions { display: flex; align-items: center; gap: 10px; }
 .mot-bref { position: absolute; left: 50%; bottom: calc(var(--safe-bas) + 24px); z-index: 95; width: max-content; max-width: calc(100% - 40px); padding: 13px 18px; border-radius: 20px; background: var(--encre); color: var(--fond); font-size: 15px; font-weight: 600; line-height: 1.3; text-align: center; transform: translate(-50%, 20px); opacity: 0; pointer-events: none; transition: opacity .25s, transform .35s var(--doux); }
@@ -226,7 +226,7 @@ button:focus-visible { outline: 3px solid var(--pilote); outline-offset: 3px; }
 
 @media (max-height: 600px) { [data-theme=sombre] .fondbord { top: -4px; border-radius: 20px 20px 0 0; } [data-theme=clair] .fondbord { top: -4px; } .pastille { top: -30px; } }
 /* Posé directement sur le sol foncé du décor, dans les deux apparences */
-#aide { color: #fff; }
+#aide, .trio .texte, .liens .texte { color: #fff; }
 
 /* Barre d'état « default » : la fenêtre va jusqu'en bas de l'écran, et la zone de l'heure, au-dessus,
    prend la couleur de <html> : on lui donne celle du haut du ciel affiché. */
@@ -239,3 +239,38 @@ body { background: transparent; }
 html.vieille-icone[data-theme] { --safe-bas: 8px; background: var(--fond); }
 html.vieille-icone[data-theme=clair]:has(#tel:is([data-ecran=accueil], [data-ecran=fin])) { background: #164a56; }
 html.vieille-icone[data-theme=sombre]:has(#tel:is([data-ecran=accueil], [data-ecran=fin])) { background: #1c1e47; }
+
+/* Bilan de vol */
+.carnet { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 8px; }
+.carnet li { padding: 10px 14px; border-radius: 14px; background: var(--bloc); }
+.carnet b { display: block; font-size: 14px; } .carnet span { font-size: 16px; line-height: 1.4; }
+.carnet li.rate { box-shadow: inset 0 0 0 2px currentColor; }
+#suite .texte { margin: -6px 0; }
+
+/* Aéroports et carnet */
+.trio { display: flex; justify-content: space-between; gap: 4px; }
+.liens .texte { font-size: 15px; }
+.choix { display: block; width: 100%; min-height: 44px; margin: 0 0 8px; border-radius: 22px; background: var(--bloc); color: var(--encre); font-size: 15px; font-weight: 700; }
+.aero { display: block; text-align: left; padding: 12px 16px; border-radius: 16px; background: var(--bloc); color: var(--encre); }
+.aero b { display: block; font: 700 19px/1.2 var(--titre); } .aero span { display: block; font-size: 15px; line-height: 1.35; margin-top: 2px; } .aero small { display: block; font-size: 13px; margin-top: 4px; font-weight: 700; }
+.aero[aria-pressed=true] { box-shadow: inset 0 0 0 3px var(--action); } .aero:disabled { opacity: .5; }
+.chiffres { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 4px; text-align: center; }
+.corps .chiffres p { margin: 0; padding: 10px 2px; border-radius: 14px; background: var(--bloc); font-size: 13px; } .chiffres b { display: block; font: 700 24px/1.2 var(--titre); }
+.causes, .badges { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 8px; }
+.causes li { display: flex; justify-content: space-between; padding: 10px 14px; border-radius: 14px; background: var(--bloc); }
+.badges li { padding: 10px 14px; border-radius: 14px; border: 2px dashed var(--bloc); } .badges li.eu { border: 2px solid var(--action); background: var(--bloc); }
+.badges b { display: block; font-size: 15px; } .badges span { font-size: 14px; } .badges li:not(.eu) { opacity: .65; }
+/* Conseils du premier vol : dans le ciel, au-dessus du tableau de bord */
+.conseil { position: absolute; left: 14px; right: 14px; top: calc(var(--safe-top) + 112px); z-index: 40; padding: 12px 14px 4px; border-radius: 18px; background: var(--salon); color: var(--encre); box-shadow: 0 8px 24px #0003; }
+.conseil p { margin: 0; font-size: 15px; line-height: 1.35; } .conseil div { display: flex; justify-content: space-between; } .conseil .texte { font-size: 14px; }
+#tel:not([data-ecran=partie]) .conseil { display: none; }
+.fin h1 { font-size: min(64px, 13vw); }
+/* Ciel : nuages et rafales */
+#ciel { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 1; }
+.nuee, .filet { position: absolute; left: 0; opacity: 0; }
+.nuee { width: 200px; height: 56px; border-radius: 50%; background: radial-gradient(closest-side, #fff, #fff0); }
+.filet { width: 150px; height: 3px; border-radius: 2px; background: linear-gradient(90deg, #fff0, #fff, #fff0); }
+/* Alerte d'inclinaison et dernière manche */
+.cadran.danger .silh { animation: alerte .5s ease-in-out infinite alternate; } @keyframes alerte { to { fill: #e5484d; } }
+.route.finale .but { animation: feux .7s steps(2, start) infinite; } @keyframes feux { to { filter: brightness(1.8) drop-shadow(0 0 6px #ffd45a); } }
+@media (prefers-reduced-motion: reduce) { .cadran.danger .silh, .route.finale .but { animation: none; } .cadran.danger .silh { fill: #e5484d; } }

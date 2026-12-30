@@ -5,6 +5,12 @@ window.App = window.App || {};
 'use strict';
 // avions = distance à la piste de chaque avion (dist = case de départ, 0 = piste). relances = manches où l'on en gagne une.
 const BASE = { manches: 7, dist: 5, avions: [3, 2, 1, 1, 0], cafes: 0, relances: [1, 5], train: [[1, 2], [3, 4], [5, 6]], volets: [[1, 2], [2, 3], [4, 5], [5, 6]], freins: [2, 4, 6] };
+// Les aéroports : même piste, approches de plus en plus chargées. vent = rafales annoncées {manche: crans}.
+const AEROPORTS = [
+  { ...BASE, nom: 'Val-Mimosa', texte: 'Ciel calme, 5 avions sur la route.' },
+  { ...BASE, nom: 'Port-Embruns', avions: [3, 2, 2, 1, 1, 0], vent: { 3: 1, 5: -1 }, texte: '6 avions, et des rafales aux manches 3 et 5.' },
+  { ...BASE, nom: 'Haute-Roche', avions: [4, 3, 2, 2, 1, 1, 0], relances: [1], vent: { 2: -1, 4: 1, 6: -1 }, texte: '7 avions, rafales aux manches 2, 4 et 6, une seule relance.' }
+];
 const de = () => 1 + Math.floor(Math.random() * 6);
 const bruit = () => (Math.random() + Math.random() + Math.random() - 1.5) * 2;
 const bas = s => 4 + s.train[0] + s.train[1] + s.train[2], haut = s => 8 + s.vol;
@@ -13,6 +19,7 @@ const debut = A => ({ r: 1, dist: A.dist, av: A.avions.slice(), tilt: 0, train: 
 function manche(A, s, tire = de) {
   s.main = [0, 1].map(() => [0, 0, 0, 0].map(() => tire()));
   s.ailes = [0, 0]; s.gaz = [0, 0]; s.radio = [0, 0]; s.conc = 0; s.pris = [0, 0, 0]; s.tour = (s.r - 1) % 2;
+  if (A.vent) { const t = s.tilt; if (A.vent[s.r]) s.tilt = Math.max(-2, Math.min(2, t + A.vent[s.r])); s.rafale = s.tilt - t; } // le vent ne fait jamais décrocher à lui seul
   if (A.relances.includes(s.r)) s.rel++;
 }
 const copie = s => ({ ...s, av: s.av.slice(), train: s.train.slice(), main: [s.main[0].slice(), s.main[1].slice()], ailes: s.ailes.slice(), gaz: s.gaz.slice(), radio: s.radio.slice(), pris: s.pris.slice() });
@@ -129,5 +136,5 @@ function partie(A, s, niv, K, stat) {
     manche(A, s);
   }
 }
-App.moteur = { BASE, debut, manche, actions, joue, finManche, choisit, bas, haut };
+App.moteur = { AEROPORTS, BASE, debut, manche, actions, joue, finManche, choisit, bas, haut };
 })();

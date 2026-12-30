@@ -155,7 +155,10 @@ const J = App.partie = {
   },
 
   /* ---------- S'entraîner avec un copilote simulé ---------- */
-  entrainement() { J._raz('SOLO', 'a', true); J.robot = null; return J.propose({ k: 'depart', p: 'a' }); },
+  entrainement(a) {
+    J._raz('SOLO', 'a', true); J.robot = null; const g = J.gen, part = () => g === J.gen && J.propose({ k: 'depart', p: 'a' });
+    return a ? J.propose({ k: 'aero', a }).then(part) : part();
+  },
   async joueRobot(pause) { // appelé par l'écran quand il a fini de tout montrer
     if (!J.solo || J.robotOccupe) return; const g = J.gen, P = J.P, j = 1 - J.siege();
     if (P.phase === 'des' && P.pret[1 - j] && !P.pret[j]) { J.robot = [de(), de(), de(), de()]; await attend(350); if (g === J.gen) J._propose({ k: 'lance' }, g, 'b'); return; }

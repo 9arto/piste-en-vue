@@ -4,7 +4,7 @@
 window.App = window.App || {};
 (() => {
 'use strict';
-const M = App.moteur, V = App.vol, J = App.partie, A = M.BASE;
+const M = App.moteur, V = App.vol, J = App.partie, A = M.BASE, son = (n) => App.son.joue(n);
 const calme = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $ = (q, r = document) => r.querySelector(q);
 const dors = ms => new Promise(r => setTimeout(r, calme ? Math.min(ms, 40) : ms));
@@ -48,9 +48,9 @@ tel.insertAdjacentHTML('beforeend', `
     <div class="main" id="main">${'<div class="creux"></div>'.repeat(4)}<button class="bouton" id="lancer">Lancer les dés</button></div></div>
 </section>
 <div class="reglage" id="reglage" data-off><button data-a="-1" aria-label="Un café : moins un">−1</button><button data-a="1" aria-label="Un café : plus un">+1</button></div>
-<div id="vol"></div>`);
+<div id="vol"></div><div id="ciel" aria-hidden="true"></div>`);
 tel.insertAdjacentHTML('beforeend', `<section class="fin part" id="fin"><h1 id="titrefin"></h1><p id="textefin"></p><ul class="liste" id="liste"></ul>
-  <div class="actions" id="suite"><button class="bouton" id="rejouer">Refaire un vol</button><div class="duo"><button class="bouton second" id="echanger">Échanger les rôles</button><button class="bouton second" id="finir">Quitter</button></div></div></section>`);
+  <div class="actions" id="suite"><button class="bouton" id="rejouer">Refaire un vol</button><div class="duo"><button class="bouton second" id="echanger">Échanger les rôles</button><button class="bouton second" id="finir">Quitter</button></div><div class="duo liens"><button class="texte" id="bilan">Manche par manche</button><button class="texte" id="aeros">Aéroports</button></div></div></section>`);
 
 /* ---------- Dés ---------- */
 const POINTS = { 1: [5], 2: [3, 7], 3: [3, 5, 7], 4: [1, 3, 7, 9], 5: [1, 3, 5, 7, 9], 6: [1, 3, 4, 6, 7, 9] };
@@ -107,6 +107,7 @@ function anneau(e, j, n = 1) { // onde autour d'une case
 }
 const salue = () => { if (!calme) creux.forEach((k, i) => { const d = $('.de', k); if (d) $('.saut', d).animate([{ transform: 'none' }, { transform: 'translateY(-9px)', offset: .4 }, { transform: 'none' }], { duration: 420, delay: i * 60, easing: 'ease-in-out' }); }); };
 function jauges() {
+  $('.cadran').classList.toggle('danger', Math.abs(s.tilt) >= 2);
   tr('#ailes', `rotate(${-s.tilt * 21}deg)`);
   const fin = s.r === A.manches, b = fin ? 2 * s.fr : M.bas(s), h = fin ? 12 : M.haut(s), xb = b < 2 ? 0 : X(b) + 10, xh = X(Math.min(h, 12)) + 10;
   tr('#zb', `translateX(${xb}px)`); tr('#zh', `translateX(${xh}px)`);
@@ -180,6 +181,7 @@ $('#reglage').addEventListener('click', e => { const b = e.target.closest('butto
 
 async function valide(id) { // le dé part quand les deux téléphones sont d'accord
   const c = dispo().find(k => cible(moi, k) === id); if (!c || !actif) return;
+  App.conseils.cache();
   actif = false; const d = choix.d, g = gen; choix = null; allume(); envoi = { d }; boutonRelance();
   const ok = await J.propose({ k: 'pose', c: c.k === 'train' ? [c.k, c.v, c.a, c.x] : [c.k, c.v, c.a] });
   if (g !== gen || ok) return;
@@ -200,7 +202,7 @@ $('#relance').addEventListener('click', () => { if (!tri && !occupe && !envoi) o
 async function finTri(L) {
   const g = gen; fermeTri(); envoi = {}; boutonRelance();
   const ok = await J.relance(L.map(d => d.i)); if (g !== gen) return; envoi = null;
-  if (ok && L.length) { L.forEach((d, n) => { d.v = J.main()[d.i]; roule(d, n); }); actif = false; await dors(1100); if (g !== gen) return; }
+  if (ok && L.length) { L.forEach((d, n) => { d.v = J.main()[d.i]; roule(d, n); }); son('des'); actif = false; await dors(1100); if (g !== gen) return; }
   if (!occupe) repos();
 }
 $('#trioui').addEventListener('click', () => { if (tri && tri.size) finTri([...tri]); });
@@ -214,11 +216,12 @@ $('#lancer').addEventListener('click', async () => {
 async function effets(c, av, j) {
   if (c.k === 'radio') anneau(el(cibleAvant), j, 3); else if (c.k !== 'ailes' && c.k !== 'gaz') { clignote(cibleAvant); Scene.secousse(c.k === 'cafe' ? 0 : .35); }
   const deux = c.k === 'ailes' ? s.ailes[0] && s.ailes[1] : s.gaz[0] && s.gaz[1];
-  if (c.k === 'ailes' && deux) { const e = Math.abs(s.ailes[0] - s.ailes[1]); jauges(); dit(e ? `Écart de ${e} : on penche` : 'Parfait, ailes stables'); await dors(900); }
+  if (c.k !== 'ailes' && c.k !== 'gaz') son(c.k);
+  if (c.k === 'ailes' && deux) { const e = Math.abs(s.ailes[0] - s.ailes[1]); jauges(); if (Math.abs(s.tilt) >= 2) { son('alarme'); Scene.secousse(.9); } dit(e ? `Écart de ${e} : on penche` : 'Parfait, ailes stables'); await dors(900); }
   else if (c.k === 'gaz' && deux) {
     jauges(); const n = av.dist - s.dist, t = s.gaz[0] + s.gaz[1];
     dit(s.r === 7 ? `Total ${t} : ` + (s.perdu ? 'trop vite' : 'bien freiné') : `Total ${t} : ` + (n > 0 ? `+${n} case${n > 1 ? 's' : ''}` : 'sur place')); await dors(450);
-    if (n > 0) { tr('#route', `translateX(${-(A.dist - Math.max(0, s.dist)) / 6 * 100}%)`); await Scene.avance(n, s); }
+    if (n > 0) { tr('#route', `translateX(${-(A.dist - Math.max(0, s.dist)) / 6 * 100}%)`); son('avance'); passe('nuee', 4, 1300); await Scene.avance(n, s); }
   } else if (c.k === 'radio') {
     const d = av.dist - c.v + 1, touche = av.av.includes(d);
     if (touche) { const L = document.querySelectorAll(`.av[data-d="${d}"]`), a = L[L.length - 1]; dit("Route dégagée d'un avion"); Scene.degage(d); if (a) { a.removeAttribute('data-d'); a.animate([{ transform: 'none', opacity: 1 }, { transform: 'translate(10px,-34px) rotate(50deg) scale(.6)', opacity: 0 }], { duration: calme ? 1 : 650, easing: 'cubic-bezier(.5,0,.8,.4)', fill: 'forwards' }).finished.then(() => a.remove()); } await dors(500); }
@@ -226,8 +229,19 @@ async function effets(c, av, j) {
   } else if (c.k !== 'ailes' && c.k !== 'gaz') { jauges(); dit({ train: 'Train sorti', volets: 'Volets sortis', freins: 'Freins serrés', cafe: 'Un café en réserve' }[c.k]); await dors(350); }
   jauges();
 }
+/* Passages devant la fenêtre : nuages quand on avance, filets d'air pendant une rafale. */
+function passe(classe, n, ms, sens = -1) {
+  if (calme) return;
+  for (let i = 0; i < n; i++) {
+    const o = document.createElement('span'); o.className = classe; o.style.top = 12 + Math.random() * 26 + '%'; $('#ciel').append(o);
+    const L = tel.clientWidth, a = sens < 0 ? L + 40 : -240, b = sens < 0 ? -240 : L + 40;
+    o.animate([{ transform: `translateX(${a}px)`, opacity: 0 }, { opacity: .85, offset: .25 }, { opacity: .85, offset: .7 }, { transform: `translateX(${b}px)`, opacity: 0 }], { duration: ms * (.8 + Math.random() * .4), delay: i * 130, easing: 'linear', fill: 'both' }).finished.then(() => o.remove(), () => o.remove());
+  }
+}
 function debutManche() {
-  jauges(); dots(); annonce('Manche ' + s.r, s.r === 7 ? 'On se pose' : ((7 - s.r) * 300).toLocaleString('fr-FR') + ' m');
+  jauges(); dots(); son('manche'); $('.route').classList.toggle('finale', s.r === A.manches);
+  if (s.rafale) { son('avance'); passe('filet', 7, 800, s.rafale > 0 ? -1 : 1); Scene.secousse(.7); }
+  annonce('Manche ' + s.r, s.rafale ? `Rafale côté ${s.rafale > 0 ? 'pilote' : 'copilote'}` : s.r === 7 ? 'On se pose' : ((7 - s.r) * 300).toLocaleString('fr-FR') + ' m');
 }
 function sortDes(anime) { // mes dés de la manche
   mesDes().forEach(d => d.remove());
@@ -244,7 +258,7 @@ async function montre({ qui, e }) { // un évènement, avec son animation
       d.classList.remove('choisi', 'tire'); d.style.transform = '';
     } else { d = creeDe(v, j); r = document.querySelectorAll('.autre i')[avant - 1].getBoundingClientRect(); }
     d.v = v; if (W.phase === 'jeu') dots(); else document.querySelectorAll('.autre i').forEach(i => i.classList.add('parti'));
-    await vole(d, r, but); if (!la()) return; if (j === moi) rattache();
+    await vole(d, r, but); if (!la()) return; son(j === moi ? 'pose' : 'autre'); if (j === moi) rattache();
     await effets(c, av, j); if (!la()) return;
     if (W.phase !== 'bilan') return;
     V.suite(W); await dors(500); if (!la()) return;
@@ -255,13 +269,14 @@ async function montre({ qui, e }) { // un évènement, avec son animation
   }
   if (!V.applique(W, qui, e)) return;
   if (e.k === 'depart') { nettoie(); s = W.s; moi = V.siege(W, J.moi); habille(); altVue = 0; route(); Scene.debut(s); ecran('partie'); debutManche(); }
-  else if (e.k === 'lance') { if (W.phase === 'jeu') { $('#lancer').hidden = true; dit('Silence'); sortDes(true); document.querySelectorAll('.autre i').forEach((q, i) => setTimeout(() => la() && q.classList.remove('parti'), 90 * i)); await dors(1250); } }
+  else if (e.k === 'lance') { if (W.phase === 'jeu') { $('#lancer').hidden = true; dit('Silence'); sortDes(true); son('des'); document.querySelectorAll('.autre i').forEach((q, i) => setTimeout(() => la() && q.classList.remove('parti'), 90 * i)); await dors(1250); } }
   else if (e.k === 'relance') { jauges(); if (j !== moi) { dit(`Le ${AUTRE()} relance`); await dors(900); } }
   else if (e.k === 'refait' && j !== moi) { document.querySelectorAll('.autre i:not(.parti)').forEach(q => clignoteE(q)); await dors(500); }
 }
 const clignoteE = (e) => { if (!calme) e.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.6)' }, { transform: 'scale(1)' }], { duration: 500 }); };
 function habille() { tel.dataset.moi = moi; $('#nomautre').textContent = moi ? 'Pilote' : 'Copilote'; }
 function nettoie() { // table vide
+  App.conseils.cache(); $('.route').classList.remove('finale');
   envoi = null; choix = null; actif = false; if (tri) fermeTri(); tel.classList.remove('pense'); document.querySelectorAll('.bord .de, #vol .de').forEach(d => d.remove());
   document.querySelectorAll('.place.ok,.place.vise').forEach(e => e.classList.remove('ok', 'vise')); $('#reglage').setAttribute('data-off', ''); $('#fin').classList.add('part'); $('#lancer').hidden = true;
 }
@@ -269,7 +284,7 @@ async function rattrape(L) { // beaucoup de retard (retour dans l'appli) : on re
   for (const { qui, e } of L) if (V.applique(W, qui, e)) V.suite(W);
   if (!W.s || W.phase === 'salon' || W.phase === 'quitte') return;
   nettoie(); s = W.s; moi = V.siege(W, J.moi); habille(); altVue = 0; route(); Scene.debut(s);
-  W.poses.forEach(p => el(p.id).append(creeDe(p.v, p.j))); jauges(); if (W.phase === 'fini') return termine();
+  $('.route').classList.toggle('finale', s.r === A.manches); W.poses.forEach(p => el(p.id).append(creeDe(p.v, p.j))); jauges(); if (W.phase === 'fini') return termine();
   ecran('partie'); sortDes(false); dots();
 }
 function repos() { // plus rien à montrer : que peut-on faire maintenant ?
@@ -284,13 +299,14 @@ function repos() { // plus rien à montrer : que peut-on faire maintenant ?
     else { tel.classList.add('pense'); if (!tri) dit(`Le ${AUTRE()} réfléchit`); }
     boutonRelance();
   }
+  if (W.phase === 'des' || W.phase === 'jeu') App.conseils.voit(s, W.phase, actif); else App.conseils.cache();
   if (J.solo) J.joueRobot(900);
 }
 async function pompe() {
   if (occupe) return; occupe = true; const g = gen; await null; // laisse arriver tout le paquet
   while (g === gen && file.length) {
     const tout = file.length > 3 || (premier && file.length > 1); premier = false;
-    if (tout) await rattrape(file.splice(0)); else { actif = false; await montre(file.shift()); }
+    if (tout) await rattrape(file.splice(0)); else { actif = false; if (file[0].e.k !== 'pose') App.conseils.cache(); await montre(file.shift()); }
   }
   if (g === gen) { occupe = false; repos(); }
 }
@@ -301,22 +317,45 @@ const MANQUE = { 'ailes penchées': ['Ailes penchées', "Au moment de toucher, l
 async function termine() {
   const gagne = !s.perdu; dit(''); choix = null; allume(); ecran('fin'); $('#fin').classList.add('part');
   $('#liste').innerHTML = gagne ? ['Ailes à plat', 'Train sorti', 'Volets sortis', 'Route libre', 'Vitesse tenue'].map(x => `<li><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>${x}</li>`).join('') : '';
-  const g = gen; await (gagne ? Scene.atterrit(appel, () => appel('Touché')) : Scene.rate(s.perdu)); if (g !== gen || tel.dataset.ecran !== 'fin') return;
-  const [t, x] = gagne ? ['Posés.', `Val-Mimosa, vol ${W.vol}. Belle équipe.`] : RATES[s.perdu] || MANQUE[s.perdu] || ['Raté', "Il manquait encore quelque chose pour se poser. Tout doit être sorti et les ailes à plat."];
-  $('#titrefin').textContent = t; $('#textefin').textContent = x; $('#fin').classList.remove('part');
+  const g = gen; $('#bilan').hidden = !W.journal.length; $('#aeros').hidden = false; App.conseils.cache();
+  if (W.journal.length) App.carnet.note(J.solo ? 'solo' + Date.now() : J.code + '/' + W.vol, W.ap, s.perdu);
+  if (!gagne) son('rate');
+  await (gagne ? Scene.atterrit(appel, () => { son('roues'); appel('Touché'); }) : Scene.rate(s.perdu)); if (g !== gen || tel.dataset.ecran !== 'fin') return;
+  const [t, x] = gagne ? ['Posés.', `${V.aero(W).nom}, vol ${W.vol}. Belle équipe.`] : RATES[s.perdu] || MANQUE[s.perdu] || ['Raté', "Il manquait encore quelque chose pour se poser. Tout doit être sorti et les ailes à plat."];
+  if (gagne) son('gagne'); $('#titrefin').textContent = t; $('#textefin').textContent = x; $('#fin').classList.remove('part');
   if (!calme) $('#liste').querySelectorAll('li').forEach((e, i) => { e.animate([{ transform: 'translateY(14px) scale(.9)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 380, delay: 350 + i * 190, easing: 'cubic-bezier(.3,1.45,.5,1)', fill: 'backwards' }); $('path', e).animate([{ strokeDashoffset: 24 }, { strokeDashoffset: 0 }], { duration: 300, delay: 560 + i * 190, fill: 'backwards' }); });
 }
+/* Le vol raconté, manche par manche (ouvert depuis l'écran de fin). */
+const S = (n) => (n > 1 ? 's' : '');
+function bilan() {
+  let av = { dist: A.dist, train: 0, vol: 0, fr: 0, av: V.aero(W).avions.length };
+  const lignes = W.journal.map((e) => {
+    const L = [], pas = av.dist - e.dist, degage = av.av - e.av;
+    if (e.rafale) L.push(`rafale côté ${e.rafale > 0 ? 'pilote' : 'copilote'}`);
+    if (e.r === A.manches) { if (e.gaz) L.push(`Gaz ${e.gaz}, freins ${e.fr ? A.freins[e.fr - 1] : 0}`); }
+    else if (pas > 0) L.push(`avance de ${pas} case${S(pas)}`); else if (e.gaz) L.push('sur place');
+    L.push(e.tilt ? `ailes penchées de ${Math.abs(e.tilt)} côté ${e.tilt > 0 ? 'pilote' : 'copilote'}` : 'ailes à plat');
+    if (e.train > av.train) L.push(`train ${e.train}/3`);
+    if (e.vol > av.vol) L.push(`volets ${e.vol}/4`);
+    if (e.fr > av.fr) L.push(`freins à ${A.freins[e.fr - 1]}`);
+    if (degage > 0) L.push(`${degage} avion${S(degage)} écarté${S(degage)}`);
+    av = e; const rate = e.perdu && (RATES[e.perdu] || MANQUE[e.perdu]), t = L.join(', ');
+    return `<li${rate ? ' class="rate"' : ''}><b>Manche ${e.r}</b><span>${t[0].toUpperCase() + t.slice(1)}.${rate ? ` <strong>${rate[0]}.</strong>` : ''}</span></li>`;
+  });
+  const reste = [av.dist > 0 ? `piste à ${av.dist} case${S(av.dist)}` : 'sur la piste', `train ${av.train}/3`, `volets ${av.vol}/4`, av.fr ? `freins à ${A.freins[av.fr - 1]}` : 'aucun frein', av.av ? `${av.av} avion${S(av.av)} en route` : 'route libre'].join(', ');
+  return `<ol class="carnet">${lignes.join('')}</ol><h3>À la fin</h3><p>${reste[0].toUpperCase() + reste.slice(1)}.</p>`;
+}
 function parti() { // l'autre a quitté la partie
-  nettoie(); dit(''); ecran('fin'); $('#liste').innerHTML = ''; $('#titrefin').textContent = 'Fin du vol'; $('#textefin').textContent = `Le ${AUTRE()} a quitté la partie.`; $('#rejouer').hidden = $('#echanger').hidden = true; $('#fin').classList.remove('part');
+  nettoie(); dit(''); ecran('fin'); $('#liste').innerHTML = ''; $('#titrefin').textContent = 'Fin du vol'; $('#textefin').textContent = `Le ${AUTRE()} a quitté la partie.`; $('#rejouer').hidden = $('#echanger').hidden = $('#bilan').hidden = $('#aeros').hidden = true; $('#fin').classList.remove('part');
 }
 const redecolle = async (p) => { const b = [$('#rejouer'), $('#echanger')], g = gen; b.forEach(x => { x.disabled = true; }); await J.propose({ k: 'depart', p }); if (g === gen) b.forEach(x => { x.disabled = false; }); };
 $('#rejouer').addEventListener('click', () => redecolle(J.P.pil));
 $('#echanger').addEventListener('click', () => redecolle(J.P.pil === 'a' ? 'b' : 'a'));
 
 App.table = {
-  creeDe, roule, pastille, calme, DOUX, quandEcran: null, quandPhase: null, vue: () => W,
+  bilan, creeDe, roule, pastille, calme, DOUX, quandEcran: null, quandPhase: null, vue: () => W,
   /* Nouvelle partie à suivre. reprise = la première livraison d'évènements est remise d'un coup, sans animation. */
-  ouvre(reprise) { gen++; file = []; occupe = false; premier = !!reprise; W = V.neuf(); nettoie(); $('#rejouer').hidden = $('#echanger').hidden = false; [$('#rejouer'), $('#echanger')].forEach(x => { x.disabled = false; }); pastille(); },
+  ouvre(reprise) { gen++; file = []; occupe = false; premier = !!reprise; W = V.neuf(); nettoie(); $('#rejouer').hidden = $('#echanger').hidden = $('#aeros').hidden = false; [$('#rejouer'), $('#echanger')].forEach(x => { x.disabled = false; }); pastille(); },
   recoit(c) { file.push(c); pompe(); },
   repose: () => { if (!occupe) repos(); },
   accueil() { this.ouvre(false); s = M.debut(A); M.manche(A, s); moi = 0; habille(); route(); jauges(); $('#relance').disabled = true; Scene.debut(s); ecran('accueil'); }
