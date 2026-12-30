@@ -1,7 +1,7 @@
 /* Piste en vue — APPARENCE : auto (suit le téléphone), clair ou sombre. Chargé dans <head> : pas de flash au démarrage. */
 window.App = window.App || {};
 (() => {
-  const CLE = 'piste-en-vue_theme', nuit = matchMedia('(prefers-color-scheme: dark)'), FOND = { clair: '#f1f6f5', sombre: '#171820' };
+  const CLE = 'piste-en-vue_theme', nuit = matchMedia('(prefers-color-scheme: dark)'), FOND = { clair: '#c2e3e5', sombre: '#855f76' };
   let mode = 'auto'; try { const v = JSON.parse(localStorage.getItem(CLE)); if (v === 'clair' || v === 'sombre') mode = v; } catch (e) { /* mémoire indisponible */ }
   const T = App.theme = {
     get mode() { return mode; }, get vu() { return mode === 'auto' ? (nuit.matches ? 'sombre' : 'clair') : mode; },

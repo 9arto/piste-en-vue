@@ -1,6 +1,6 @@
 /* Piste en vue — STYLE. D'abord la structure, puis les couleurs des deux apparences ([data-theme]). */
 *, *::before, *::after { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-:root { --safe-top: max(env(safe-area-inset-top), 12px); --safe-bas: max(env(safe-area-inset-bottom), 10px); --ressort: cubic-bezier(.3, 1.45, .5, 1); --doux: cubic-bezier(.2, .8, .2, 1); --c: 38px; }
+:root { --encoche: env(safe-area-inset-top); --safe-top: max(var(--encoche), 12px); --safe-bas: max(env(safe-area-inset-bottom), 10px); --ressort: cubic-bezier(.3, 1.45, .5, 1); --doux: cubic-bezier(.2, .8, .2, 1); --c: 38px; }
 html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; }
 body { font-family: var(--texte); color: var(--encre); background: var(--fond); -webkit-font-smoothing: antialiased; user-select: none; -webkit-user-select: none; touch-action: none; }
 button { font: inherit; color: inherit; border: 0; background: none; padding: 0; cursor: pointer; }
@@ -228,9 +228,14 @@ button:focus-visible { outline: 3px solid var(--pilote); outline-offset: 3px; }
 /* Posé directement sur le sol foncé du décor, dans les deux apparences */
 #aide { color: #fff; }
 
-/* Bande du bas (iOS 26, appli installée : la fenêtre est parfois plus courte que l'écran) : ce qui dépasse
-   est peint avec la couleur de <html>, donc on lui donne celle du bas de l'écran affiché. */
-html { background: var(--fond); transition: background-color .5s; }
-html[data-theme=clair]:has(#tel:is([data-ecran=accueil], [data-ecran=fin])) { background: #164a56; }
-html[data-theme=sombre]:has(#tel:is([data-ecran=accueil], [data-ecran=fin])) { background: #1c1e47; }
-html.vp-fix { --safe-bas: 8px; }
+/* Barre d'état « default » : la fenêtre va jusqu'en bas de l'écran, et la zone de l'heure, au-dessus,
+   prend la couleur de <html> : on lui donne celle du haut du ciel affiché. */
+html { background: #c2e3e5; transition: background-color .5s; }
+html[data-theme=sombre] { background: #c06571; }
+html[data-theme=sombre]:has(#tel:is([data-ecran=accueil], [data-ecran=fin])) { background: #855f76; }
+body { background: transparent; }
+/* Icône ajoutée avant le passage à « default » : iOS garde l'ancien réglage, la page est collée en haut et il manque
+   la hauteur de la barre d'état EN BAS (WebKit 313800). Rien ne s'y dessine, sauf la couleur de <html> : celle du bas. */
+html.vieille-icone[data-theme] { --safe-bas: 8px; background: var(--fond); }
+html.vieille-icone[data-theme=clair]:has(#tel:is([data-ecran=accueil], [data-ecran=fin])) { background: #164a56; }
+html.vieille-icone[data-theme=sombre]:has(#tel:is([data-ecran=accueil], [data-ecran=fin])) { background: #1c1e47; }

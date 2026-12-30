@@ -1,6 +1,6 @@
 /* Piste en vue — ACCUEIL, salon, menu, aide ; relie la partie (partie.js) à la table (table.js). */
 window.App = window.App || {};
-App.VERSION = '0.1.1';
+App.VERSION = '0.1.2';
 (() => {
 'use strict';
 const J = App.partie, T = App.table, tel = document.getElementById('tel'), $ = (q, r = document) => r.querySelector(q);
@@ -122,8 +122,8 @@ function lienRecu() {
 addEventListener('hashchange', lienRecu);
 
 App.theme.applique(); Decors.demarre(); accueil(); lienRecu(); App.update.init();
-// Fenêtre plus courte que l'écran (bug iOS) : la marge du bas ne sert plus, on la rend au contenu.
-const fenetre = () => { const s = window.screen, h = innerWidth > innerHeight ? Math.min(s.width, s.height) : Math.max(s.width, s.height), e = h - innerHeight;
-  document.documentElement.classList.toggle('vp-fix', (navigator.standalone === true || matchMedia('(display-mode: standalone)').matches) && e > 20 && e < 400 && !document.activeElement.matches('input')); };
-['resize', 'pageshow', 'focusout'].forEach((n) => addEventListener(n, () => setTimeout(fenetre, 350))); fenetre();
+/* Vieille icône (barre d'état translucide) : page sous l'heure ET fenêtre trop courte. Une icône neuve a une encoche à 0. */
+const icone = () => { const e = Math.max(screen.width, screen.height) - innerHeight, haut = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--encoche')) || 0;
+  if (!document.activeElement.matches('input')) document.documentElement.classList.toggle('vieille-icone', (navigator.standalone === true || matchMedia('(display-mode: standalone)').matches) && haut > 20 && e > 20 && e < 400); };
+icone(); ['resize', 'pageshow'].forEach((n) => addEventListener(n, () => setTimeout(icone, 350)));
 })();
