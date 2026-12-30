@@ -1,6 +1,6 @@
 /* Piste en vue — ACCUEIL, salon, menu, aide ; relie la partie (partie.js) à la table (table.js). */
 window.App = window.App || {};
-App.VERSION = '0.1.0';
+App.VERSION = '0.1.1';
 (() => {
 'use strict';
 const J = App.partie, T = App.table, tel = document.getElementById('tel'), $ = (q, r = document) => r.querySelector(q);
@@ -122,4 +122,8 @@ function lienRecu() {
 addEventListener('hashchange', lienRecu);
 
 App.theme.applique(); Decors.demarre(); accueil(); lienRecu(); App.update.init();
+// Fenêtre plus courte que l'écran (bug iOS) : la marge du bas ne sert plus, on la rend au contenu.
+const fenetre = () => { const s = window.screen, h = innerWidth > innerHeight ? Math.min(s.width, s.height) : Math.max(s.width, s.height), e = h - innerHeight;
+  document.documentElement.classList.toggle('vp-fix', (navigator.standalone === true || matchMedia('(display-mode: standalone)').matches) && e > 20 && e < 400 && !document.activeElement.matches('input')); };
+['resize', 'pageshow', 'focusout'].forEach((n) => addEventListener(n, () => setTimeout(fenetre, 350))); fenetre();
 })();

@@ -227,3 +227,10 @@ button:focus-visible { outline: 3px solid var(--pilote); outline-offset: 3px; }
 @media (max-height: 600px) { [data-theme=sombre] .fondbord { top: -4px; border-radius: 20px 20px 0 0; } [data-theme=clair] .fondbord { top: -4px; } .pastille { top: -30px; } }
 /* Posé directement sur le sol foncé du décor, dans les deux apparences */
 #aide { color: #fff; }
+
+/* Bande du bas (iOS 26, appli installée : la fenêtre est parfois plus courte que l'écran) : ce qui dépasse
+   est peint avec la couleur de <html>, donc on lui donne celle du bas de l'écran affiché. */
+html { background: var(--fond); transition: background-color .5s; }
+html[data-theme=clair]:has(#tel:is([data-ecran=accueil], [data-ecran=fin])) { background: #164a56; }
+html[data-theme=sombre]:has(#tel:is([data-ecran=accueil], [data-ecran=fin])) { background: #1c1e47; }
+html.vp-fix { --safe-bas: 8px; }

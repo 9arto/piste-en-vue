@@ -25,7 +25,7 @@ tel.insertAdjacentHTML('beforeend', `
     <svg class="cadran" viewBox="0 0 220 84" role="img" aria-label="Inclinaison des ailes">
       <g class="grad">${[-3, -2, -1, 0, 1, 2, 3].map(k => { const a = k * 21 * Math.PI / 180, s = Math.sin(a), c = Math.cos(a); return `<line class="${Math.abs(k) === 3 ? 'rouge' : k ? '' : 'zero'}" x1="${110 + 96 * s}" y1="${102 - 96 * c}" x2="${110 + 84 * s}" y2="${102 - 84 * c}"/>`; }).join('')}</g>
       <g class="tourne" id="ailes"><path class="index" d="M110 19l5 8h-10z"/>
-        <g class="silh" transform="translate(110 62)"><path d="M-62 3.5 L-9 -3 H9 L62 3.5 L62 5.5 L9 5 H-9 L-62 5.5z"/><path d="M-1.6 -22 H1.6 L2.6 -8 H-2.6z"/><path d="M-19 -13.5 L0 -16 L19 -13.5 V-12 L0 -12.5 L-19 -12z"/><circle r="9.5"/><circle cx="-26" cy="7" r="4.6"/><circle cx="26" cy="7" r="4.6"/></g></g>
+        <g class="silh" transform="translate(110 62)"><path d="M-62 -2.4 Q-61 -3.4 -59.6 -2.6 L-8 1.3 Q0 -.8 8 1.3 L59.6 -2.6 Q61 -3.4 62 -2.4 L61 -.9 L9 6.2 Q0 8.6 -9 6.2 L-61 -.9z"/><path d="M-.9 -26 Q0 -27.4 .9 -26 L2.4 -7 H-2.4z"/><path d="M-20 -10 Q-19 -11 -17.4 -10.6 L0 -9 L17.4 -10.6 Q19 -11 20 -10 L2 -6 H-2z"/><circle r="8.6"/><path fill-rule="evenodd" d="M-31.4 7.4a5 5 0 1 0 10 0a5 5 0 1 0 -10 0zM-28.4 7.4a2 2 0 1 0 4 0a2 2 0 1 0 -4 0zM21.4 7.4a5 5 0 1 0 10 0a5 5 0 1 0 -10 0zM24.4 7.4a2 2 0 1 0 4 0a2 2 0 1 0 -4 0z"/></g></g>
     </svg>${place('ailes-1', 'c', '<small>Ailes</small>')}</div>
   <div class="rang gaz">${place('gaz-0', 'p', '<small>Gaz</small>')}
     <svg class="cadran" viewBox="0 0 220 60" role="img" aria-label="Total des gaz">
