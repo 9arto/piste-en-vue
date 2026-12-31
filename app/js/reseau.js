@@ -35,16 +35,17 @@ App.reseau = {
     if (!this._enCours) this._enCours = this._demander().finally(() => { this._enCours = null; });
     return this._enCours;
   },
+  // referrerPolicy : la page n'envoie pas son adresse, mais Google en a besoin pour vérifier que la clé sert bien sur notre site.
   async _demander() {
     const C = App.CONFIG, cle = '?key=' + encodeURIComponent(C.cle);
     if (this.moi) {
       try {
-        const r = await this.appel(C.jeton + '/token' + cle, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'grant_type=refresh_token&refresh_token=' + encodeURIComponent(this.moi.long) });
+        const r = await this.appel(C.jeton + '/token' + cle, { method: 'POST', referrerPolicy: 'origin', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'grant_type=refresh_token&refresh_token=' + encodeURIComponent(this.moi.long) });
         Object.assign(this.moi, { court: r.id_token, long: r.refresh_token, fin: Date.now() + Number(r.expires_in) * 1000 });
         this._garder(); return this.moi.court;
       } catch (e) { if (e.type !== 'refus') throw e; this.moi = null; } // identité effacée côté serveur : on en refait une
     }
-    const r = await this.appel(C.compte + '/accounts:signUp' + cle, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{"returnSecureToken":true}' });
+    const r = await this.appel(C.compte + '/accounts:signUp' + cle, { method: 'POST', referrerPolicy: 'origin', headers: { 'Content-Type': 'application/json' }, body: '{"returnSecureToken":true}' });
     this.moi = { base: C.base, uid: r.localId, court: r.idToken, long: r.refreshToken, fin: Date.now() + Number(r.expiresIn) * 1000 };
     this._garder(); return this.moi.court;
   },

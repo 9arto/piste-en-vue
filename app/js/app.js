@@ -1,6 +1,6 @@
 /* Piste en vue — ACCUEIL, salon, menu, aide ; relie la partie (partie.js) à la table (table.js). */
 window.App = window.App || {};
-App.VERSION = '0.2.0';
+App.VERSION = '0.2.1';
 (() => {
 'use strict';
 const J = App.partie, T = App.table, tel = document.getElementById('tel'), $ = (q, r = document) => r.querySelector(q);
