@@ -1,6 +1,7 @@
 # Dépôt public : liste blanche, rien d’autre ne part.
 /*
 !/.gitignore
+!/README.md
 !/.github/
 !/app/
 !/tests/
