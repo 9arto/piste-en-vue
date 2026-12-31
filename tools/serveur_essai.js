@@ -72,7 +72,7 @@ module.exports = function serveur(opts) {
   E.couperFlux = () => { E.flux.forEach((f) => f.res.destroy()); E.flux.clear(); };
   E.expirer = () => { Object.values(E.jetons).forEach((j) => { j.fin = 0; }); };
   E.fermer = () => { clearInterval(battre); E.couperFlux(); srv.close(); srv.closeAllConnections(); };
-  E.pret = new Promise((ok) => srv.listen(opts.port || 0, opts.hote || '127.0.0.1', () => { E.port = srv.address().port; E.adresse = 'http://127.0.0.1:' + E.port + '/'; ok(E); }));
+  E.pret = new Promise((ok) => srv.listen(opts.port || (opts.reel ? 8765 : 0), opts.hote || '127.0.0.1', () => { E.port = srv.address().port; E.adresse = 'http://' + (opts.reel ? 'localhost' : '127.0.0.1') + ':' + E.port + '/'; /* vraie base : la clé Google n'accepte que localhost:8765 */ ok(E); }));
   return E;
 };
 if (require.main === module) module.exports({ port: Number(process.argv[2]) || 8791, hote: process.env.HOTE }).pret.then((E) => console.log('Essai : ' + E.adresse));
